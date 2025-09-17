@@ -229,12 +229,18 @@ namespace BezierSolution
 		}
 #endif
 
-		private void LateUpdate()
-		{
-			CheckDirty();
-		}
+#if UNITY_EDITOR
+        private void LateUpdate()
+        {
+            if(Application.isPlaying)
+            {
+                return;
+            }
+            CheckDirty();
+        }
+#endif
 
-		internal void CheckDirty()
+        internal void CheckDirty()
 		{
 			for( int i = 0; i < endPoints.Count; i++ )
 				endPoints[i].RefreshIfChanged();
