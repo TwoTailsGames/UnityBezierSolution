@@ -1412,44 +1412,46 @@ namespace BezierSolution
 			return Mathf.Clamp( 1f / accuracy, 0.001f, 0.2f );
 		}
 
-		// Renders the spline gizmo during gameplay
-		// Credit: https://docs.unity3d.com/ScriptReference/GL.html
-		private void OnRenderObject()
-		{
-			if( !drawGizmos || endPoints.Count < 2 )
-				return;
+#if UNITY_EDITOR
+        // Renders the spline gizmo during gameplay
+        // Credit: https://docs.unity3d.com/ScriptReference/GL.html
+        private void OnRenderObject()
+        {
+            if (!drawGizmos || endPoints.Count < 2)
+                return;
 
-			if( !gizmoMaterial )
-			{
-				Shader shader = Shader.Find( "Hidden/Internal-Colored" );
-				gizmoMaterial = new Material( shader ) { hideFlags = HideFlags.HideAndDontSave };
-				gizmoMaterial.SetInt( "_SrcBlend", (int) UnityEngine.Rendering.BlendMode.SrcAlpha );
-				gizmoMaterial.SetInt( "_DstBlend", (int) UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha );
-				gizmoMaterial.SetInt( "_Cull", (int) UnityEngine.Rendering.CullMode.Off );
-				gizmoMaterial.SetInt( "_ZWrite", 0 );
-			}
+            if (!gizmoMaterial)
+            {
+                Shader shader = Shader.Find("Hidden/Internal-Colored");
+                gizmoMaterial = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+                gizmoMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                gizmoMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                gizmoMaterial.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
+                gizmoMaterial.SetInt("_ZWrite", 0);
+            }
 
-			gizmoMaterial.SetPass( 0 );
+            gizmoMaterial.SetPass(0);
 
-			GL.Begin( GL.LINES );
-			GL.Color( gizmoColor );
+            GL.Begin(GL.LINES);
+            GL.Color(gizmoColor);
 
-			Vector3 lastPos = endPoints[0].position;
+            Vector3 lastPos = endPoints[0].position;
 
-			float gizmoStep = 1f / ( endPoints.Count * Mathf.Clamp( gizmoSmoothness, 1, 30 ) );
-			for( float i = gizmoStep; i < 1f; i += gizmoStep )
-			{
-				GL.Vertex3( lastPos.x, lastPos.y, lastPos.z );
-				lastPos = GetPoint( i );
-				GL.Vertex3( lastPos.x, lastPos.y, lastPos.z );
-			}
+            float gizmoStep = 1f / (endPoints.Count * Mathf.Clamp(gizmoSmoothness, 1, 30));
+            for (float i = gizmoStep; i < 1f; i += gizmoStep)
+            {
+                GL.Vertex3(lastPos.x, lastPos.y, lastPos.z);
+                lastPos = GetPoint(i);
+                GL.Vertex3(lastPos.x, lastPos.y, lastPos.z);
+            }
 
-			GL.Vertex3( lastPos.x, lastPos.y, lastPos.z );
-			lastPos = GetPoint( 1f );
-			GL.Vertex3( lastPos.x, lastPos.y, lastPos.z );
+            GL.Vertex3(lastPos.x, lastPos.y, lastPos.z);
+            lastPos = GetPoint(1f);
+            GL.Vertex3(lastPos.x, lastPos.y, lastPos.z);
 
-			GL.End();
-		}
+            GL.End();
+        }
+#endif
 
 		IEnumerator<BezierPoint> IEnumerable<BezierPoint>.GetEnumerator()
 		{
